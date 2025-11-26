@@ -231,6 +231,7 @@ def test_repository_initialization_completeness(user_name, user_email):
     repository with a default branch containing an initial commit.
     """
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize Git service
