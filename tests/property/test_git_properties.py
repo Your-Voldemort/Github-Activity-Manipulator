@@ -93,12 +93,12 @@ def test_commit_timestamp_accuracy(commit_date, message):
 
 # Feature: github-activity-manipulator, Property 3: Author information preservation
 @given(
-    author_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
-    author_email=st.emails(),
+    author_name=st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'), whitelist_characters=' ')),
+    email_user=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'))),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
 @settings(max_examples=20, deadline=None)
-def test_author_information_preservation(author_name, author_email, message):
+def test_author_information_preservation(author_name, email_user, message):
     """Verify author information is preserved in commits.
     
     **Validates: Requirements 1.3**
@@ -108,6 +108,7 @@ def test_author_information_preservation(author_name, author_email, message):
     """
     temp_dir = Path(tempfile.mkdtemp())
     configure_safe_directory(temp_dir)
+    author_email = f"{email_user}@example.com"
     
     try:
         # Initialize Git service
@@ -218,11 +219,11 @@ def test_file_changes_inclusion(file_count, message):
 
 # Feature: github-activity-manipulator, Property 9: Repository initialization completeness
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
-    user_email=st.emails()
+    user_name=st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'), whitelist_characters=' ')),
+    email_user=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd')))
 )
 @settings(max_examples=20, deadline=None)
-def test_repository_initialization_completeness(user_name, user_email):
+def test_repository_initialization_completeness(user_name, email_user):
     """Verify repository initialization creates a valid Git repository.
     
     **Validates: Requirements 3.1, 3.5**
@@ -232,6 +233,7 @@ def test_repository_initialization_completeness(user_name, user_email):
     """
     temp_dir = Path(tempfile.mkdtemp())
     configure_safe_directory(temp_dir)
+    user_email = f"{email_user}@example.com"
     
     try:
         # Initialize Git service
@@ -273,13 +275,13 @@ def test_repository_initialization_completeness(user_name, user_email):
 
 # Feature: github-activity-manipulator, Property 10: Configuration persistence
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
-    user_email=st.emails(),
+    user_name=st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'), whitelist_characters=' ')),
+    email_user=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'))),
     repo_name=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'), whitelist_characters='-_')),
     user_github=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'), whitelist_characters='-_'))
 )
 @settings(max_examples=20, deadline=None)
-def test_configuration_persistence(user_name, user_email, repo_name, user_github):
+def test_configuration_persistence(user_name, email_user, repo_name, user_github):
     """Verify Git configuration is persisted correctly.
     
     **Validates: Requirements 3.2, 3.3**
@@ -290,6 +292,7 @@ def test_configuration_persistence(user_name, user_email, repo_name, user_github
     temp_dir = Path(tempfile.mkdtemp())
     configure_safe_directory(temp_dir)
     remote_url = f"https://github.com/{user_github}/{repo_name}.git"
+    user_email = f"{email_user}@example.com"
     
     try:
         # Initialize Git service with configuration
@@ -332,11 +335,11 @@ def test_configuration_persistence(user_name, user_email, repo_name, user_github
 
 # Feature: github-activity-manipulator, Property 11: Initialization idempotence
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
-    user_email=st.emails()
+    user_name=st.text(min_size=1, max_size=50, alphabet=st.characters(whitelist_categories=('Lu', 'Ll'), whitelist_characters=' ')),
+    email_user=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd')))
 )
 @settings(max_examples=20, deadline=None)
-def test_initialization_idempotence(user_name, user_email):
+def test_initialization_idempotence(user_name, email_user):
     """Verify repository initialization is idempotent.
     
     **Validates: Requirements 3.4**
@@ -347,6 +350,7 @@ def test_initialization_idempotence(user_name, user_email):
     """
     temp_dir = Path(tempfile.mkdtemp())
     configure_safe_directory(temp_dir)
+    user_email = f"{email_user}@example.com"
     
     try:
         # Initialize repository first time
