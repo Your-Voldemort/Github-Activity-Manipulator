@@ -43,6 +43,7 @@ def test_commit_timestamp_accuracy(commit_date, message):
     """
     # Create temporary repository
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize Git service
@@ -106,6 +107,7 @@ def test_author_information_preservation(author_name, author_email, message):
     exactly those author details regardless of commit timestamp.
     """
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize Git service
