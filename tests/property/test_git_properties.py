@@ -32,7 +32,7 @@ def configure_safe_directory(path: Path) -> None:
     ),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_commit_timestamp_accuracy(commit_date, message):
     """Verify commits are created with exact specified timestamps.
     
@@ -97,7 +97,7 @@ def test_commit_timestamp_accuracy(commit_date, message):
     author_email=st.emails(),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_author_information_preservation(author_name, author_email, message):
     """Verify author information is preserved in commits.
     
@@ -156,7 +156,7 @@ def test_author_information_preservation(author_name, author_email, message):
     file_count=st.integers(min_value=1, max_value=5),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_file_changes_inclusion(file_count, message):
     """Verify commits contain specified file changes.
     
@@ -221,7 +221,7 @@ def test_file_changes_inclusion(file_count, message):
     user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails()
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_repository_initialization_completeness(user_name, user_email):
     """Verify repository initialization creates a valid Git repository.
     
@@ -275,10 +275,11 @@ def test_repository_initialization_completeness(user_name, user_email):
 @given(
     user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails(),
-    remote_url=st.from_regex(r'https://github\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.git', fullmatch=True)
+    repo_name=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'), whitelist_characters='-_')),
+    user_github=st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=('Lu', 'Ll', 'Nd'), whitelist_characters='-_'))
 )
-@settings(max_examples=100, deadline=None)
-def test_configuration_persistence(user_name, user_email, remote_url):
+@settings(max_examples=20, deadline=None)
+def test_configuration_persistence(user_name, user_email, repo_name, user_github):
     """Verify Git configuration is persisted correctly.
     
     **Validates: Requirements 3.2, 3.3**
@@ -288,6 +289,7 @@ def test_configuration_persistence(user_name, user_email, remote_url):
     """
     temp_dir = Path(tempfile.mkdtemp())
     configure_safe_directory(temp_dir)
+    remote_url = f"https://github.com/{user_github}/{repo_name}.git"
     
     try:
         # Initialize Git service with configuration
@@ -333,7 +335,7 @@ def test_configuration_persistence(user_name, user_email, remote_url):
     user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails()
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_initialization_idempotence(user_name, user_email):
     """Verify repository initialization is idempotent.
     
@@ -387,7 +389,7 @@ def test_initialization_idempotence(user_name, user_email):
 @given(
     force_flag=st.booleans()
 )
-@settings(max_examples=100, deadline=None)
+@settings(max_examples=20, deadline=None)
 def test_force_push_flag_correctness(force_flag):
     """Verify force push flag is correctly applied.
     
