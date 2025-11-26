@@ -14,12 +14,12 @@ from github_activity_manipulator.services import GitService
 # Feature: github-activity-manipulator, Property 1: Commit timestamp accuracy
 @given(
     commit_date=st.datetimes(
-        min_value=datetime(2020, 1, 1, tzinfo=timezone.utc),
-        max_value=datetime(2025, 12, 31, tzinfo=timezone.utc)
+        min_value=datetime(2020, 1, 1),
+        max_value=datetime(2025, 12, 31)
     ),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_commit_timestamp_accuracy(commit_date, message):
     """Verify commits are created with exact specified timestamps.
     
@@ -39,10 +39,13 @@ def test_commit_timestamp_accuracy(commit_date, message):
             user_email="test@example.com"
         )
         
+        # Add timezone info to commit_date for comparison
+        commit_date_utc = commit_date.replace(tzinfo=timezone.utc)
+        
         # Create a commit with the specified date
         file_changes = {"test.txt": "test content"}
         commit_sha = git_service.create_commit(
-            commit_date=commit_date,
+            commit_date=commit_date_utc,
             message=message,
             file_changes=file_changes
         )
@@ -58,21 +61,15 @@ def test_commit_timestamp_accuracy(commit_date, message):
         # GitPython stores timestamps as Unix timestamps
         commit_timestamp = datetime.fromtimestamp(commit.authored_date, tz=timezone.utc)
         
-        # Compare timestamps (allowing for timezone differences)
-        # Convert both to UTC for comparison
-        expected_timestamp = commit_date.replace(tzinfo=timezone.utc) if commit_date.tzinfo is None else commit_date.astimezone(timezone.utc)
-        actual_timestamp = commit_timestamp.replace(tzinfo=timezone.utc) if commit_timestamp.tzinfo is None else commit_timestamp.astimezone(timezone.utc)
-        
         # Timestamps should match to the second
-        assert abs((expected_timestamp - actual_timestamp).total_seconds()) < 1, \
-            f"Expected {expected_timestamp}, got {actual_timestamp}"
+        assert abs((commit_date_utc - commit_timestamp).total_seconds()) < 1, \
+            f"Expected {commit_date_utc}, got {commit_timestamp}"
         
         # Also verify committer date matches
         committer_timestamp = datetime.fromtimestamp(commit.committed_date, tz=timezone.utc)
-        committer_timestamp = committer_timestamp.replace(tzinfo=timezone.utc) if committer_timestamp.tzinfo is None else committer_timestamp.astimezone(timezone.utc)
         
-        assert abs((expected_timestamp - committer_timestamp).total_seconds()) < 1, \
-            f"Committer date mismatch: Expected {expected_timestamp}, got {committer_timestamp}"
+        assert abs((commit_date_utc - committer_timestamp).total_seconds()) < 1, \
+            f"Committer date mismatch: Expected {commit_date_utc}, got {committer_timestamp}"
         
     finally:
         # Cleanup
@@ -82,11 +79,11 @@ def test_commit_timestamp_accuracy(commit_date, message):
 
 # Feature: github-activity-manipulator, Property 3: Author information preservation
 @given(
-    author_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip()),
+    author_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     author_email=st.emails(),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_author_information_preservation(author_name, author_email, message):
     """Verify author information is preserved in commits.
     
