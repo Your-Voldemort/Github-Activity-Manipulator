@@ -29,14 +29,18 @@
   - **Property 8: Configuration round-trip**
   - **Validates: Requirements 2.4**
 
-- [ ] 3. Implement Git service module
+- [-] 3. Implement Git service module
+
+
+
   - Create GitService class with repository initialization
   - Implement create_commit method with timestamp manipulation
   - Implement push_commits method with force push support
   - Add repository validation methods
   - _Requirements: 1.1, 1.2, 1.3, 3.1, 3.2, 3.3, 4.1, 4.2_
 
-- [ ] 3.1 Write property test for commit timestamp accuracy
+- [-] 3.1 Write property test for commit timestamp accuracy
+
   - **Property 1: Commit timestamp accuracy**
   - **Validates: Requirements 1.1, 1.4**
 
