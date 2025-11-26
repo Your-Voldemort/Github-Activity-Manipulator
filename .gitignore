@@ -136,3 +136,8 @@ Thumbs.db
 # Project specific
 test-repos/
 *.log
+
+
+
+
+.kiro

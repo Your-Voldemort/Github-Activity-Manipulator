@@ -1,6 +1,8 @@
 # Implementation Plan
 
-- [-] 1. Set up project structure and dependencies
+- [x] 1. Set up project structure and dependencies
+
+
 
 
 
