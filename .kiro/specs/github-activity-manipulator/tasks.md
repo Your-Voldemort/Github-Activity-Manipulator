@@ -17,6 +17,7 @@
 
 
 
+
   - Create dataclasses for CommitSpec, PatternConfig, RepositoryConfig, ApplicationConfig
   - Add validation methods to data models
   - Implement serialization/deserialization methods
