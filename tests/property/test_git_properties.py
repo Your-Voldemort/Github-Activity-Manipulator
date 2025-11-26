@@ -287,6 +287,7 @@ def test_configuration_persistence(user_name, user_email, remote_url):
     initialization the Git configuration SHALL contain exactly those values.
     """
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize Git service with configuration
