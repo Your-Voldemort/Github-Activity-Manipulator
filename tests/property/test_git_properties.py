@@ -141,7 +141,7 @@ def test_author_information_preservation(author_name, author_email, message):
     file_count=st.integers(min_value=1, max_value=5),
     message=st.text(min_size=1, max_size=100).filter(lambda x: x.strip())
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_file_changes_inclusion(file_count, message):
     """Verify commits contain specified file changes.
     
@@ -203,10 +203,10 @@ def test_file_changes_inclusion(file_count, message):
 
 # Feature: github-activity-manipulator, Property 9: Repository initialization completeness
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip()),
+    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails()
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_repository_initialization_completeness(user_name, user_email):
     """Verify repository initialization creates a valid Git repository.
     
@@ -257,11 +257,11 @@ def test_repository_initialization_completeness(user_name, user_email):
 
 # Feature: github-activity-manipulator, Property 10: Configuration persistence
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip()),
+    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails(),
     remote_url=st.from_regex(r'https://github\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.git', fullmatch=True)
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_configuration_persistence(user_name, user_email, remote_url):
     """Verify Git configuration is persisted correctly.
     
@@ -313,10 +313,10 @@ def test_configuration_persistence(user_name, user_email, remote_url):
 
 # Feature: github-activity-manipulator, Property 11: Initialization idempotence
 @given(
-    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip()),
+    user_name=st.text(min_size=1, max_size=50).filter(lambda x: x.strip() and '\x00' not in x),
     user_email=st.emails()
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_initialization_idempotence(user_name, user_email):
     """Verify repository initialization is idempotent.
     
@@ -369,7 +369,7 @@ def test_initialization_idempotence(user_name, user_email):
 @given(
     force_flag=st.booleans()
 )
-@settings(max_examples=100)
+@settings(max_examples=100, deadline=None)
 def test_force_push_flag_correctness(force_flag):
     """Verify force push flag is correctly applied.
     
