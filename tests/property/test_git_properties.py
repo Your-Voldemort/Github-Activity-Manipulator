@@ -2,6 +2,7 @@
 
 import tempfile
 import shutil
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -9,6 +10,18 @@ from hypothesis import given, strategies as st, settings
 from git import Repo
 
 from github_activity_manipulator.services import GitService
+
+
+def configure_safe_directory(path: Path) -> None:
+    """Configure Git to trust the temporary directory."""
+    try:
+        subprocess.run(
+            ["git", "config", "--global", "--add", "safe.directory", str(path)],
+            check=False,
+            capture_output=True
+        )
+    except Exception:
+        pass  # Ignore errors, test will fail if this is critical
 
 
 # Feature: github-activity-manipulator, Property 1: Commit timestamp accuracy
