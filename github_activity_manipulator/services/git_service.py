@@ -193,16 +193,19 @@ class GitService:
             # GitPython uses Actor for author/committer
             author = Actor(author_name, author_email)
             
-            # Convert datetime to Unix timestamp for Git
-            commit_timestamp = int(commit_date.timestamp())
+            # GitPython expects datetime objects with timezone info
+            # Ensure commit_date has timezone info
+            if commit_date.tzinfo is None:
+                from datetime import timezone
+                commit_date = commit_date.replace(tzinfo=timezone.utc)
             
             # Create the commit with both author_date and commit_date set
             commit = self.repo.index.commit(
                 message,
                 author=author,
                 committer=author,
-                author_date=commit_timestamp,
-                commit_date=commit_timestamp
+                author_date=commit_date,
+                commit_date=commit_date
             )
             
             return commit.hexsha
