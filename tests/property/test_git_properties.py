@@ -344,6 +344,7 @@ def test_initialization_idempotence(user_name, user_email):
     the repository state.
     """
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize repository first time
@@ -396,6 +397,7 @@ def test_force_push_flag_correctness(force_flag):
     include the force flag; when disabled, it SHALL NOT include the force flag.
     """
     temp_dir = Path(tempfile.mkdtemp())
+    configure_safe_directory(temp_dir)
     
     try:
         # Initialize Git service
