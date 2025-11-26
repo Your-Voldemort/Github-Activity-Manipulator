@@ -12,7 +12,8 @@
   - Set up basic project configuration files (.gitignore, README.md)
   - _Requirements: All_
 
-- [-] 2. Implement core data models
+- [x] 2. Implement core data models
+
 
 
 
@@ -21,7 +22,8 @@
   - Implement serialization/deserialization methods
   - _Requirements: 1.1, 2.1, 3.1, 10.1_
 
-- [-] 2.1 Write property test for configuration round-trip
+- [x] 2.1 Write property test for configuration round-trip
+
 
   - **Property 8: Configuration round-trip**
   - **Validates: Requirements 2.4**

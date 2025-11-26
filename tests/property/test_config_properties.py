@@ -171,7 +171,7 @@ def test_yaml_round_trip(config):
 
 # Feature: github-activity-manipulator, Property 8: Configuration round-trip
 @given(config=valid_application_config())
-def test_json_file_round_trip(config, tmp_path):
+def test_json_file_round_trip(config):
     """
     Property 8: Configuration round-trip
     
@@ -180,25 +180,31 @@ def test_json_file_round_trip(config, tmp_path):
     
     Validates: Requirements 2.4
     """
-    # Create a temporary file path
-    json_file = tmp_path / "config.json"
+    # Create a temporary file using tempfile
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
+        json_file = f.name
     
-    # Serialize to JSON file
-    config.to_json(file_path=str(json_file))
-    
-    # Verify file was created
-    assert json_file.exists()
-    
-    # Deserialize from JSON file
-    restored_config = ApplicationConfig.from_json(file_path=str(json_file))
-    
-    # Verify the configurations are equivalent
-    assert restored_config.to_dict() == config.to_dict()
+    try:
+        # Serialize to JSON file
+        config.to_json(file_path=json_file)
+        
+        # Verify file was created
+        assert Path(json_file).exists()
+        
+        # Deserialize from JSON file
+        restored_config = ApplicationConfig.from_json(file_path=json_file)
+        
+        # Verify the configurations are equivalent
+        assert restored_config.to_dict() == config.to_dict()
+    finally:
+        # Cleanup
+        if Path(json_file).exists():
+            Path(json_file).unlink()
 
 
 # Feature: github-activity-manipulator, Property 8: Configuration round-trip
 @given(config=valid_application_config())
-def test_yaml_file_round_trip(config, tmp_path):
+def test_yaml_file_round_trip(config):
     """
     Property 8: Configuration round-trip
     
@@ -207,17 +213,23 @@ def test_yaml_file_round_trip(config, tmp_path):
     
     Validates: Requirements 2.4
     """
-    # Create a temporary file path
-    yaml_file = tmp_path / "config.yaml"
+    # Create a temporary file using tempfile
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
+        yaml_file = f.name
     
-    # Serialize to YAML file
-    config.to_yaml(file_path=str(yaml_file))
-    
-    # Verify file was created
-    assert yaml_file.exists()
-    
-    # Deserialize from YAML file
-    restored_config = ApplicationConfig.from_yaml(file_path=str(yaml_file))
-    
-    # Verify the configurations are equivalent
-    assert restored_config.to_dict() == config.to_dict()
+    try:
+        # Serialize to YAML file
+        config.to_yaml(file_path=yaml_file)
+        
+        # Verify file was created
+        assert Path(yaml_file).exists()
+        
+        # Deserialize from YAML file
+        restored_config = ApplicationConfig.from_yaml(file_path=yaml_file)
+        
+        # Verify the configurations are equivalent
+        assert restored_config.to_dict() == config.to_dict()
+    finally:
+        # Cleanup
+        if Path(yaml_file).exists():
+            Path(yaml_file).unlink()
