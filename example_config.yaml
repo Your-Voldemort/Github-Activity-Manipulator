@@ -1,0 +1,22 @@
+repository:
+  path: ./test-activity-repo
+  remote_url: https://github.com/username/activity-repo.git
+  author_name: John Doe
+  author_email: john.doe@example.com
+  remote_name: origin
+  branch: main
+
+pattern:
+  pattern_type: wave
+  start_date: '2024-01-01T00:00:00'
+  end_date: '2024-01-31T00:00:00'
+  min_commits_per_day: 1
+  max_commits_per_day: 5
+
+file_template: |
+  Activity log entry
+  Date: {date}
+  Commit: {commit_number}
+
+commit_message_template: "Daily activity update {date}"
+force_push: false

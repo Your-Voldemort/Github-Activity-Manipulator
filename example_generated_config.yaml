@@ -1,0 +1,20 @@
+repository:
+  path: ./example-activity-repo
+  remote_name: origin
+  branch: main
+  remote_url: https://github.com/username/example-repo.git
+  author_name: Example User
+  author_email: user@example.com
+pattern:
+  pattern_type: wave
+  start_date: '2024-01-01T00:00:00'
+  end_date: '2024-01-31T00:00:00'
+  min_commits_per_day: 1
+  max_commits_per_day: 5
+commit_message_template: Daily activity update {date}
+force_push: false
+file_template: 'Activity log for {date}
+
+  Commit: {commit_number}
+
+  '
