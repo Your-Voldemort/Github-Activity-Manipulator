@@ -127,17 +127,16 @@ class TestPatternGenerator:
         assert date_range == (start, end)
     
     def test_invalid_pattern_type(self):
-        """Test that invalid pattern type raises error."""
+        """Test that invalid pattern type raises error during validation."""
         config = PatternConfig(
             pattern_type='invalid',
             start_date=datetime(2024, 1, 1),
             end_date=datetime(2024, 1, 5),
         )
         
-        generator = PatternGenerator(config)
-        
-        with pytest.raises(ValueError, match="Unknown pattern type"):
-            generator.generate()
+        # Validation should raise error before generator is created
+        with pytest.raises(ValueError, match="Pattern type must be one of"):
+            PatternGenerator(config)
     
     def test_custom_pattern_without_distribution(self):
         """Test custom pattern without distribution raises error."""
