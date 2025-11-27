@@ -44,6 +44,8 @@ Welcome! This is your guide to navigating all project documentation.
 | [README.md](README.md) | Main documentation | 10 min | Everyone |
 | [GETTING_STARTED.md](GETTING_STARTED.md) | Quick tutorial | 5 min | New users |
 | [QUICKSTART.md](QUICKSTART.md) | Practical guide | 15 min | Users |
+| [QUICK_REFERENCE.md](QUICK_REFERENCE.md) | One-page reference | 2 min | Everyone ⭐ |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Problem solving | 10 min | Users |
 | [DEVELOPMENT_SUMMARY.md](DEVELOPMENT_SUMMARY.md) | Architecture | 10 min | Developers |
 | [PROJECT_COMPLETION.md](PROJECT_COMPLETION.md) | Status report | 8 min | Stakeholders |
 | [FINAL_SUMMARY.md](FINAL_SUMMARY.md) | Complete overview | 12 min | Everyone |
@@ -87,9 +89,9 @@ Welcome! This is your guide to navigating all project documentation.
 4. [Testing Guide](DEVELOPMENT_SUMMARY.md#testing-strategy) - Tests
 
 ### Troubleshooting
-1. [Common Issues](QUICKSTART.md#troubleshooting) - Solutions
-2. [Error Messages](#error-handling) - README.md
-3. [FAQ](#frequently-asked-questions) - README.md
+1. [TROUBLESHOOTING.md](TROUBLESHOOTING.md) - Complete troubleshooting guide ⭐
+2. [Common Issues](QUICKSTART.md#troubleshooting) - Quick solutions
+3. [Error Messages](#error-handling) - README.md
 
 ---
 

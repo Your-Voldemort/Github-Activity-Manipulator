@@ -240,7 +240,15 @@ class GitService:
         try:
             # Get the remote
             if remote_name not in [remote.name for remote in self.repo.remotes]:
-                return False, f"Remote '{remote_name}' not found"
+                # Provide helpful error message
+                if len(list(self.repo.remotes)) == 0:
+                    return False, (
+                        f"Remote '{remote_name}' not found. No remotes configured.\n"
+                        f"Add a remote with: cd {self.repo_path} && git remote add {remote_name} <URL>"
+                    )
+                else:
+                    available = ', '.join([r.name for r in self.repo.remotes])
+                    return False, f"Remote '{remote_name}' not found. Available remotes: {available}"
             
             remote = self.repo.remote(remote_name)
             

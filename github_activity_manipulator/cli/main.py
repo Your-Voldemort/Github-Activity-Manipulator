@@ -255,6 +255,18 @@ def push(path, config_file, force, remote, branch):
             console.print(f"[bold green]✓[/bold green] {message}")
         else:
             console.print(f"[bold red]✗[/bold red] {message}")
+            
+            # Provide helpful suggestions for common errors
+            if "not found" in message.lower() and "remote" in message.lower():
+                console.print("\n[bold yellow]💡 How to fix:[/bold yellow]")
+                console.print("1. Create a repository on GitHub")
+                console.print("2. Add the remote to your local repository:")
+                console.print(f"   [cyan]cd {repo_path}[/cyan]")
+                console.print(f"   [cyan]git remote add {remote} https://github.com/USERNAME/REPO.git[/cyan]")
+                console.print("3. Try pushing again:")
+                console.print(f"   [cyan]github-activity push --path {repo_path}[/cyan]")
+            
+            git_service.close()
             raise click.Abort()
         
         git_service.close()
@@ -262,6 +274,9 @@ def push(path, config_file, force, remote, branch):
     except RepositoryError as e:
         console.print(f"[bold red]Repository error:[/bold red] {e}")
         raise click.Abort()
+    except click.Abort:
+        # Re-raise click.Abort without additional message
+        raise
     except Exception as e:
         console.print(f"[bold red]Unexpected error:[/bold red] {e}")
         raise click.Abort()
