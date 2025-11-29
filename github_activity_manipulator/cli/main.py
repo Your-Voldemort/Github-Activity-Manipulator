@@ -282,5 +282,82 @@ def push(path, config_file, force, remote, branch):
         raise click.Abort()
 
 
+@cli.command()
+@click.option('--path', required=True, help='Repository path')
+def status(path):
+    """Show status of a repository."""
+    try:
+        console.print(f"[bold blue]Repository Status[/bold blue]")
+        console.print(f"[dim]Path:[/dim] {path}")
+        console.print()
+        
+        # Create Git service
+        git_service = GitService(path)
+        
+        # Check if repository exists
+        if git_service.repo is None:
+            console.print("[bold red]✗[/bold red] Not a Git repository")
+            console.print("\n[dim]Run 'github-activity init --path {path}' to initialize[/dim]")
+            raise click.Abort()
+        
+        # Validate repository
+        is_valid, error = git_service.validate_repository()
+        if is_valid:
+            console.print("[bold green]✓[/bold green] Repository is valid")
+        else:
+            console.print(f"[bold yellow]⚠[/bold yellow] {error}")
+        
+        # Get commit count
+        try:
+            commit_count = git_service.get_commit_count()
+            console.print(f"[dim]Total commits:[/dim] {commit_count}")
+        except Exception:
+            console.print("[dim]Total commits:[/dim] Unable to count")
+        
+        # Get current branch
+        try:
+            branch = git_service.repo.active_branch.name
+            console.print(f"[dim]Current branch:[/dim] {branch}")
+        except Exception:
+            console.print("[dim]Current branch:[/dim] Unknown")
+        
+        # List remotes
+        try:
+            remotes = list(git_service.repo.remotes)
+            if remotes:
+                console.print(f"[dim]Remotes:[/dim]")
+                for remote in remotes:
+                    urls = list(remote.urls)
+                    url_str = urls[0] if urls else "no URL"
+                    console.print(f"  • {remote.name}: {url_str}")
+            else:
+                console.print("[dim]Remotes:[/dim] None configured")
+        except Exception:
+            console.print("[dim]Remotes:[/dim] Unable to list")
+        
+        # Get latest commit info
+        try:
+            if commit_count > 0:
+                latest = git_service.repo.head.commit
+                console.print(f"\n[bold]Latest Commit[/bold]")
+                console.print(f"[dim]SHA:[/dim] {latest.hexsha[:8]}")
+                console.print(f"[dim]Author:[/dim] {latest.author.name} <{latest.author.email}>")
+                console.print(f"[dim]Date:[/dim] {latest.authored_datetime}")
+                console.print(f"[dim]Message:[/dim] {latest.message.strip()[:60]}")
+        except Exception:
+            pass
+        
+        git_service.close()
+        
+    except RepositoryError as e:
+        console.print(f"[bold red]Repository error:[/bold red] {e}")
+        raise click.Abort()
+    except click.Abort:
+        raise
+    except Exception as e:
+        console.print(f"[bold red]Unexpected error:[/bold red] {e}")
+        raise click.Abort()
+
+
 if __name__ == "__main__":
     cli()

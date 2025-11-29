@@ -210,3 +210,42 @@ pattern:
         
         assert result.exit_code == 0
         assert 'Pattern: wave' in result.output
+    
+    def test_status_help(self):
+        """Test status command help."""
+        result = self.runner.invoke(cli, ['status', '--help'])
+        assert result.exit_code == 0
+        assert '--path' in result.output
+    
+    def test_status_valid_repository(self, tmp_path):
+        """Test status command on a valid repository."""
+        repo_path = tmp_path / "status-repo"
+        
+        # First initialize the repository
+        self.runner.invoke(cli, [
+            'init',
+            '--path', str(repo_path),
+            '--author-name', 'Test User',
+            '--author-email', 'test@example.com',
+        ])
+        
+        # Then check status
+        result = self.runner.invoke(cli, [
+            'status',
+            '--path', str(repo_path),
+        ])
+        
+        assert result.exit_code == 0
+        assert 'Repository Status' in result.output
+        assert 'valid' in result.output.lower()
+    
+    def test_status_nonexistent_path(self, tmp_path):
+        """Test status command on nonexistent path."""
+        result = self.runner.invoke(cli, [
+            'status',
+            '--path', str(tmp_path / "nonexistent"),
+        ])
+        
+        assert result.exit_code != 0
+        assert 'Not a Git repository' in result.output
+
