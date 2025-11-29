@@ -116,6 +116,22 @@ Push generated commits to remote repository:
 github-activity push [--force] [--remote <name>] [--branch <name>]
 ```
 
+#### `status` - Show Repository Status
+
+Display the current status of a repository:
+
+```bash
+github-activity status --path <path>
+```
+
+Shows information including:
+
+- Repository validation status
+- Total commit count
+- Current branch
+- Configured remotes
+- Latest commit details
+
 ### Configuration Files
 
 Create a configuration file to save complex patterns:
