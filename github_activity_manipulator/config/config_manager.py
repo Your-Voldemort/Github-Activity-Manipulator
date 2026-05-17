@@ -1,9 +1,12 @@
 """Configuration management for GitHub Activity Manipulator."""
 
+import logging
 from pathlib import Path
 from typing import Optional
 
 from github_activity_manipulator.models import ApplicationConfig
+
+logger = logging.getLogger(__name__)
 
 
 class ConfigManager:
@@ -23,20 +26,27 @@ class ConfigManager:
             FileNotFoundError: If file doesn't exist
             ValueError: If file format is invalid
         """
+        logger.info(f"Loading configuration from {file_path}")
         path = Path(file_path)
         
         if not path.exists():
+            logger.error(f"Configuration file not found: {file_path}")
             raise FileNotFoundError(f"Configuration file not found: {file_path}")
         
         # Determine format from extension
         suffix = path.suffix.lower()
+        logger.debug(f"Configuration file format: {suffix}")
         
         if suffix in ['.yaml', '.yml']:
-            return ApplicationConfig.from_yaml(file_path=file_path)
+            config = ApplicationConfig.from_yaml(file_path=file_path)
         elif suffix == '.json':
-            return ApplicationConfig.from_json(file_path=file_path)
+            config = ApplicationConfig.from_json(file_path=file_path)
         else:
+            logger.error(f"Unsupported configuration file format: {suffix}")
             raise ValueError(f"Unsupported configuration file format: {suffix}")
+        
+        logger.info("Configuration loaded successfully")
+        return config
     
     @staticmethod
     def save_config(config: ApplicationConfig, file_path: str) -> None:
@@ -49,6 +59,8 @@ class ConfigManager:
         Raises:
             ValueError: If file format is invalid
         """
+        logger.info(f"Saving configuration to {file_path}")
+        
         # Validate configuration before saving
         config.validate()
         
@@ -56,13 +68,17 @@ class ConfigManager:
         
         # Determine format from extension
         suffix = path.suffix.lower()
+        logger.debug(f"Configuration file format: {suffix}")
         
         if suffix in ['.yaml', '.yml']:
             config.to_yaml(file_path=file_path)
         elif suffix == '.json':
             config.to_json(file_path=file_path)
         else:
+            logger.error(f"Unsupported configuration file format: {suffix}")
             raise ValueError(f"Unsupported configuration file format: {suffix}")
+        
+        logger.info("Configuration saved successfully")
     
     @staticmethod
     def create_default_config(

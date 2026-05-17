@@ -1,5 +1,6 @@
 """Orchestrate commit generation from patterns."""
 
+import logging
 from datetime import datetime, timezone
 from typing import Dict, Optional
 
@@ -7,6 +8,8 @@ from github_activity_manipulator.generators import PatternGenerator
 from github_activity_manipulator.models import ApplicationConfig, CommitSpec
 from github_activity_manipulator.services import GitService
 from github_activity_manipulator.utils import format_date
+
+logger = logging.getLogger(__name__)
 
 
 class CommitOrchestrator:
@@ -20,6 +23,10 @@ class CommitOrchestrator:
         """
         self.config = config
         self.config.validate()
+        
+        logger.info("Initializing CommitOrchestrator")
+        logger.debug(f"Repository path: {config.repository.path}")
+        logger.debug(f"Pattern type: {config.pattern.pattern_type}")
         
         self.git_service = GitService(self.config.repository.path)
         self.pattern_generator = PatternGenerator(self.config.pattern)
@@ -36,6 +43,8 @@ class CommitOrchestrator:
         Raises:
             Exception: If commit generation fails
         """
+        logger.info(f"Starting commit generation (dry_run={dry_run})")
+        
         # Generate the pattern distribution
         distribution = self.pattern_generator.generate()
         
@@ -47,16 +56,24 @@ class CommitOrchestrator:
             'commits_created': [],
         }
         
+        total_planned = sum(distribution.values())
+        logger.info(f"Planning to create {total_planned} commits across {len(distribution)} days")
+        
         if dry_run:
-            stats['total_commits'] = sum(distribution.values())
+            stats['total_commits'] = total_planned
+            logger.info("Dry run completed - no commits created")
             return stats
         
         # Get author information
         author_name = self.config.repository.author_name
         author_email = self.config.repository.author_email
         
+        logger.debug(f"Author: {author_name} <{author_email}>")
+        
         # Generate commits for each day
         for date, num_commits in sorted(distribution.items()):
+            logger.debug(f"Creating {num_commits} commit(s) for {date.date()}")
+            
             for i in range(num_commits):
                 # Create commit specification
                 commit_date = self._create_commit_datetime(date, i, num_commits)
@@ -79,6 +96,7 @@ class CommitOrchestrator:
                 })
                 stats['total_commits'] += 1
         
+        logger.info(f"Successfully created {stats['total_commits']} commits")
         return stats
     
     def _create_commit_datetime(

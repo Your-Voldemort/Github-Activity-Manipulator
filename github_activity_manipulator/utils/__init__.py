@@ -10,6 +10,10 @@ from github_activity_manipulator.utils.text_utils import (
     format_list,
     truncate_string,
 )
+from github_activity_manipulator.utils.logging_config import (
+    setup_logging,
+    get_logger,
+)
 
 __all__ = [
     'parse_date',
@@ -18,4 +22,6 @@ __all__ = [
     'create_box',
     'format_list',
     'truncate_string',
+    'setup_logging',
+    'get_logger',
 ]

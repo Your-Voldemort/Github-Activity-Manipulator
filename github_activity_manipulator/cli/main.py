@@ -15,16 +15,25 @@ from github_activity_manipulator.models import (
 )
 from github_activity_manipulator.services import GitService, RepositoryError
 from github_activity_manipulator.services.commit_orchestrator import CommitOrchestrator
-from github_activity_manipulator.utils import parse_date
+from github_activity_manipulator.utils import parse_date, setup_logging
 
 console = Console()
 
 
 @click.group()
 @click.version_option(version="0.1.0")
-def cli():
+@click.option('--verbose', '-v', is_flag=True, help='Enable verbose logging')
+@click.option('--log-file', help='Path to log file')
+@click.pass_context
+def cli(ctx, verbose, log_file):
     """GitHub Activity Manipulator - Programmatically manage GitHub commit history."""
-    pass
+    # Initialize logging
+    setup_logging(verbose=verbose, log_file=log_file)
+    
+    # Store in context for subcommands
+    ctx.ensure_object(dict)
+    ctx.obj['verbose'] = verbose
+    ctx.obj['log_file'] = log_file
 
 
 @cli.command()

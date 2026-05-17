@@ -2,10 +2,13 @@
 
 import math
 import random
+import logging
 from datetime import datetime, timedelta
 from typing import Dict, List
 
 from github_activity_manipulator.models import PatternConfig
+
+logger = logging.getLogger(__name__)
 
 
 class PatternGenerator:
@@ -19,6 +22,10 @@ class PatternGenerator:
         """
         self.config = config
         self.config.validate()
+        
+        logger.info(f"Initialized PatternGenerator with pattern type: {config.pattern_type}")
+        logger.debug(f"Date range: {config.start_date.date()} to {config.end_date.date()}")
+        logger.debug(f"Commits per day: {config.min_commits_per_day}-{config.max_commits_per_day}")
     
     def generate(self) -> Dict[datetime, int]:
         """Generate commit distribution based on pattern type.
@@ -31,16 +38,24 @@ class PatternGenerator:
         """
         pattern_type = self.config.pattern_type.lower()
         
+        logger.debug(f"Generating {pattern_type} pattern")
+        
         if pattern_type == 'linear':
-            return self._generate_linear()
+            result = self._generate_linear()
         elif pattern_type == 'random':
-            return self._generate_random()
+            result = self._generate_random()
         elif pattern_type == 'wave':
-            return self._generate_wave()
+            result = self._generate_wave()
         elif pattern_type == 'custom':
-            return self._generate_custom()
+            result = self._generate_custom()
         else:
+            logger.error(f"Unknown pattern type: {pattern_type}")
             raise ValueError(f"Unknown pattern type: {pattern_type}")
+        
+        total_commits = sum(result.values())
+        logger.info(f"Generated pattern with {len(result)} days and {total_commits} total commits")
+        
+        return result
     
     def _generate_linear(self) -> Dict[datetime, int]:
         """Generate linear (evenly distributed) pattern.
@@ -48,11 +63,13 @@ class PatternGenerator:
         Returns:
             Dictionary mapping dates to number of commits
         """
+        logger.debug("Generating linear pattern")
         distribution = {}
         current_date = self.config.start_date
         
         # Calculate average commits per day
         avg_commits = (self.config.min_commits_per_day + self.config.max_commits_per_day) // 2
+        logger.debug(f"Average commits per day: {avg_commits}")
         
         while current_date <= self.config.end_date:
             distribution[current_date] = avg_commits
@@ -66,6 +83,7 @@ class PatternGenerator:
         Returns:
             Dictionary mapping dates to number of commits
         """
+        logger.debug("Generating random pattern")
         distribution = {}
         current_date = self.config.start_date
         
@@ -86,11 +104,13 @@ class PatternGenerator:
         Returns:
             Dictionary mapping dates to number of commits
         """
+        logger.debug("Generating wave pattern")
         distribution = {}
         current_date = self.config.start_date
         
         # Calculate total days
         total_days = (self.config.end_date - current_date).days + 1
+        logger.debug(f"Wave pattern over {total_days} days")
         
         # Wave parameters
         min_commits = self.config.min_commits_per_day
@@ -123,7 +143,10 @@ class PatternGenerator:
         Raises:
             ValueError: If custom distribution is not provided
         """
+        logger.debug("Generating custom pattern")
+        
         if not self.config.custom_distribution:
+            logger.error("Custom pattern requires custom_distribution")
             raise ValueError("Custom pattern requires custom_distribution to be set")
         
         distribution = {}
@@ -134,8 +157,10 @@ class PatternGenerator:
                 date = datetime.fromisoformat(date_str)
                 distribution[date] = count
             except ValueError as e:
+                logger.error(f"Invalid date format in custom distribution: {date_str}")
                 raise ValueError(f"Invalid date format in custom distribution: {date_str}") from e
         
+        logger.debug(f"Custom pattern loaded with {len(distribution)} dates")
         return distribution
     
     def get_total_commits(self) -> int:
